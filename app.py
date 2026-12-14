@@ -199,13 +199,15 @@ df_mrp = resultado['mrp']
 # --- MÓDULO: DASHBOARD GENERAL ---
 if modulo == "📊 Dashboard General":
     st.header("📊 Dashboard Ejecutivo Consolidado")
+    inv_inicial_total = int(st.session_state.df_inv_pt['Inv_inicial'].sum())
+    disponible_total = kpis['produccion_total'] + inv_inicial_total
+
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("Costo Total PMP", f"${kpis['costo_total_pmp']:,.2f}")
     c2.metric("Costo Inv. MRP (Mat.)", f"${kpis['costo_inv_mrp']:,.2f}")
     c3.metric("Costo Total Integrado", f"${kpis['costo_total_pmp'] + kpis['costo_inv_mrp']:,.2f}")
-    c4.metric("Demanda / Producción", f"{kpis['demanda_total']} / {kpis['produccion_total']} u.")
-    cumplimiento = (kpis['produccion_total'] / kpis['demanda_total']) * 100 if kpis['demanda_total'] > 0 else 100
-    c5.metric("Cumplimiento Demanda", "100.0%" if kpis['produccion_total'] >= kpis['demanda_total'] else f"{cumplimiento:.1f}%")
+    c4.metric("Demanda / Oferta Disp.", f"{kpis['demanda_total']} / {disponible_total} u.", delta=f"{kpis['produccion_total']} prod. + {inv_inicial_total} inv.")
+    c5.metric("Cumplimiento Demanda", "100.0%" if disponible_total >= kpis['demanda_total'] else "0.0%", delta=f"+{disponible_total - kpis['demanda_total']} u. stock final")
 
     st.divider()
     col_izq, col_der = st.columns(2)
